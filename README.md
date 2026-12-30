@@ -45,16 +45,15 @@ selectors = "0.44.0"
 | [stylot-atoms](crates/atoms) | Interned strings |
 | [stylot-dom](crates/dom) | DOM state types |
 | [stylot-malloc-size-of](crates/malloc-size-of) | Heap memory measurement |
-| [stylot-servo-arc](crates/servo-arc) | Re-exports of Servo's reference-counted pointers |
 | [stylot-static-refs](crates/static-refs) | Runtime preferences, including text clipping and WebKit text fill |
 
 Use the same engine across DOM and layout adapters. Cargo's
 `links = "servo_style_crate"` guard prevents two engine instances from
-entering one dependency graph. Stylot uses `selectors`, `stylo_traits`,
-`stylo_derive`, `to_shmem` and `to_shmem_derive` from crates.io.
-The atoms, memory measurement and Arc packages re-export `stylo_atoms`,
-`stylo_malloc_size_of` and `servo_arc` so the engine and `stylo_traits`
-share the same types and trait implementations.
+entering one dependency graph. Stylot uses `selectors`, `servo_arc`,
+`stylo_traits`, `stylo_derive`, `to_shmem` and `to_shmem_derive` from crates.io.
+The atoms and memory measurement packages re-export `stylo_atoms` and
+`stylo_malloc_size_of` so the engine and `stylo_traits` share the same types
+and trait implementations.
 
 ## Upstream
 
@@ -70,5 +69,5 @@ The upstream-only mirror and Mozilla sync jobs are disabled on this fork.
 
 ## License
 
-Stylot retains Stylo’s MPL 2.0 license. The `stylot-servo-arc` and
-`stylot-malloc-size-of` packages retain their MIT or Apache-2.0 terms. See the individual manifests and source headers.
+Stylot retains Stylo’s MPL 2.0 license. The `stylot-malloc-size-of` package
+retains its MIT or Apache-2.0 terms. See the individual manifests and source headers.

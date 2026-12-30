@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/glory-rs/stylot"
 # Dependencies come before their consumers.
 PACKAGES = (
-    "stylot-servo-arc",
     "stylot-atoms",
     "stylot-static-refs",
     "stylot-malloc-size-of",

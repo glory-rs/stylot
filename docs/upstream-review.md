@@ -73,9 +73,9 @@ Nico 相比旧 Glory 仓库多出五个分支。三个动画分支的目标已�
 
 ## 发布和消费端迁移
 
-工作区使用 resolver 3、Rust 2024 和最低 Rust 1.100。六个包均在 `crates/` 下。主包为 `stylot`，其余包使用 `stylot-` 前缀，目录名省略此前缀。Rust 导入名将中划线替换为下划线。保留 Servo 的分包版本和单引擎 `links` 约束，内部依赖固定到精确版本。旧发布脚本绑定旧仓库、旧前缀和已经停用的缓存路径，因此只移植本地归档检查。没有配置自动上传。
+工作区使用 resolver 3、Rust 2024 和最低 Rust 1.100。五个包均在 `crates/` 下。主包为 `stylot`，其余包使用 `stylot-` 前缀，目录名省略此前缀。Rust 导入名将中划线替换为下划线。保留 Servo 的分包版本和单引擎 `links` 约束，内部依赖固定到精确版本。旧发布脚本绑定旧仓库、旧前缀和已经停用的缓存路径，因此只移植本地归档检查。没有配置自动上传。
 
-使用 crates.io 的 `selectors`、`stylo_traits`、`stylo_derive`、`to_shmem` 和 `to_shmem_derive`。为与 `stylo_traits` 共用类型和 trait 实现，`stylot-atoms`、`stylot-malloc-size-of` 和 `stylot-servo-arc` 分别导出上游 `stylo_atoms`、`stylo_malloc_size_of` 和 `servo_arc`。Apace 的 `style_config` 依赖指向 `stylot-static-refs`。
+使用 crates.io 的 `selectors`、`servo_arc`、`stylo_traits`、`stylo_derive`、`to_shmem` 和 `to_shmem_derive`。为与 `stylo_traits` 共用类型和 trait 实现，`stylot-atoms` 和 `stylot-malloc-size-of` 分别导出上游 `stylo_atoms` 和 `stylo_malloc_size_of`。Apace 的 `style_config` 依赖指向 `stylot-static-refs`。
 
 在 [Apace 0.6.1](https://github.com/glory-rs/apace/commit/28238e3675f7198c0b2c0f7f7ffbce1fea421f23) 的隔离副本中将六个直接依赖指向本地 Stylot。分阶段试编译 `apace-dom` 和 `apace-paint`，为看到后续错误临时跳过了部分实现。以下是已确认的迁移点，尚未完成消费端验收。
 
