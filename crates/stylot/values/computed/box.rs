@@ -22,9 +22,9 @@ pub use crate::values::specified::box_::{
     BoxDirection, BoxOrient, BoxPack, BreakBetween, BreakWithin, Clear, Contain, ContainerName,
     ContainerType, ContentVisibility, DirectionProperty, Display, DominantBaseline, Float,
     ImageOrientation, Isolation, MarginTrim, Orient, Overflow, OverflowAnchor, OverscrollBehavior,
-    PositionProperty, ScrollBehavior, ScrollSnapAlign, ScrollSnapAxis, ScrollSnapStop,
-    ScrollSnapStrictness, ScrollSnapType, ScrollbarGutter, TextOrientation, TopLayer, TouchAction,
-    Visibility, WillChange, WritingModeProperty,
+    PositionProperty, ScrollAxisLock, ScrollBehavior, ScrollSnapAlign, ScrollSnapAxis,
+    ScrollSnapStop, ScrollSnapStrictness, ScrollSnapType, ScrollbarGutter, TextOrientation,
+    TopLayer, TouchAction, Visibility, WillChange, WritingModeProperty,
 };
 
 /// A computed value for the `baseline-shift` property.

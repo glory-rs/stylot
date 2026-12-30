@@ -1105,6 +1105,32 @@ pub enum ScrollSnapStop {
     Always,
 }
 
+/// Whether gestures may be constrained to a single scroll axis.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Deserialize,
+    Eq,
+    MallocSizeOf,
+    Parse,
+    PartialEq,
+    Serialize,
+    SpecifiedValueInfo,
+    ToComputedValue,
+    ToCss,
+    ToResolvedValue,
+    ToShmem,
+    ToTyped,
+)]
+#[repr(u8)]
+pub enum ScrollAxisLock {
+    /// Use the input device's normal axis-locking behavior.
+    Auto,
+    /// Permit scrolling on both axes even at a steep angle.
+    None,
+}
+
 #[allow(missing_docs)]
 #[derive(
     Clone,

@@ -677,6 +677,7 @@ class Longhand(Property):
                 "Resize",
                 "RubyPosition",
                 "SVGPaintOrder",
+                "ScrollAxisLock",
                 "ScrollbarGutter",
                 "ScrollSnapAlign",
                 "ScrollSnapAxis",

@@ -1602,6 +1602,15 @@ spec = "https://drafts.csswg.org/css-overflow-3/#propdef-overflow-y"
 servo_restyle_damage = "rebuild_box"
 affects = "layout"
 
+[scroll-axis-lock]
+type = "ScrollAxisLock"
+initial = "computed::ScrollAxisLock::Auto"
+struct = "box"
+engine = "servo"
+spec = "https://drafts.csswg.org/css-overflow-5/#scroll-axis-locking"
+animation_type = "discrete"
+affects = "paint"
+
 [overscroll-behavior-block]
 type = "OverscrollBehavior"
 initial = "computed::OverscrollBehavior::Auto"
