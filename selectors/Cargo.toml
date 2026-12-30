@@ -1,10 +1,11 @@
 [package]
-name = "selectors"
+name = "stylot-selectors"
 version = "0.44.0"
 authors = ["The Servo Project Developers"]
-documentation = "https://docs.rs/selectors/"
+documentation = "https://docs.rs/stylot-selectors/"
 description = "CSS Selectors matching for Rust"
-repository = "https://github.com/servo/stylo"
+repository.workspace = true
+rust-version.workspace = true
 readme = "README.md"
 keywords = ["css", "selectors"]
 license = "MPL-2.0"

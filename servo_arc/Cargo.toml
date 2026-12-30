@@ -1,9 +1,10 @@
 [package]
-name = "servo_arc"
+name = "stylot-servo-arc"
 version = "0.7.0"
 authors = ["The Servo Project Developers"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/servo/stylo"
+repository.workspace = true
+rust-version.workspace = true
 description = "A fork of std::sync::Arc with some extra functionality and without weak references"
 edition = "2024"
 readme = "../README.md"

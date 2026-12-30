@@ -1,9 +1,10 @@
 [package]
-name = "to_shmem"
+name = "stylot-to-shmem"
 version = "0.9.0"
 authors = ["The Servo Project Developers"]
 license = "MPL-2.0"
-repository = "https://github.com/servo/stylo"
+repository.workspace = true
+rust-version.workspace = true
 edition = "2024"
 description = "Trait to write to a contiguous chunk of shared memory"
 

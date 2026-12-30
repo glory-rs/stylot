@@ -1,105 +1,69 @@
-Stylo
-=====
+# Stylot
 
-**High-Performance CSS Style Engine**
+Stylot is Glory's fork of [Servo's Stylo CSS engine](https://github.com/servo/stylo).
+The initial development baseline is [Servo af11cdb51](https://github.com/servo/stylo/commit/af11cdb514b6dd99fdcb015298853944c9b422d9)
+with selected fixes from Mozilla and Nico Burns. The Servo backend is the target of this fork.
+The package versions in this checkout are candidates for local testing.
 
-[![Build Status](https://github.com/servo/stylo/actions/workflows/main.yml/badge.svg)](https://github.com/servo/stylo/actions)
-[![Crates.io](https://img.shields.io/crates/v/stylo.svg)](https://crates.io/crates/stylo)
-[![Docs](https://docs.rs/stylo/badge.svg)](https://docs.rs/stylo)
-![Crates.io License](https://img.shields.io/crates/l/stylo)
+See the [fork comparison and migration notes](docs/upstream-review.md) for the history of
+`glory-release`, the additional patches, and the API changes to account for in Apace.
 
-Stylo is a high-performance, browser-grade CSS style engine written in Rust that powers [Servo](https://servo.org) and [Firefox](https://firefox.com). This repo contains Servo’s downstream version of Stylo. The upstream version lives in mozilla-central with the rest of the Gecko/Firefox codebase.
+## Building and testing
 
-Coordination of Stylo development happens:
+Run these commands from the repository root with Rust stable and Python 3.11 or newer.
+The last command builds and inspects local Cargo archives from a clean Git checkout.
+It does not publish anything.
 
-- Here in Github Issues
-- In the [#stylo](https://servo.zulipchat.com/#narrow/channel/417109-stylo) channel of the [Servo Zulip](https://servo.zulipchat.com/)
-- In the [#layout](https://chat.mozilla.org/#/room/#layout:mozilla.org) room of the Mozilla Matrix instance (matrix.mozilla.org)
+```sh
+cargo fmt --all --check
+cargo test --workspace
+cargo build -p stylot --target wasm32-unknown-unknown
+python scripts/check_packages.py
+```
+
+## Using the fork
+
+Keep the existing Rust import names. For a local consumer next to this checkout,
+the engine and preferences can be selected together as follows.
+
+```toml
+[dependencies]
+style = { package = "stylot", path = "../stylot/style" }
+style_config = { package = "stylot-static-prefs", path = "../stylot/stylo_static_prefs" }
+```
+
+Replace all direct engine dependencies together, including those in DOM and layout
+adapters. The workspace keeps the original `links = "servo_style_crate"` guard to prevent
+two engine instances from entering one dependency graph. Both text clipping and
+WebKit text fill remain opt-in via the same preference keys used by Apace.
+
+| Directory | Cargo package | Rust library |
+| --- | --- | --- |
+| style | stylot | style |
+| style_traits | stylot-traits | style_traits |
+| stylo_atoms | stylot-atoms | stylo_atoms |
+| stylo_dom | stylot-dom | stylo_dom |
+| stylo_static_prefs | stylot-static-prefs | stylo_static_prefs |
+| style_derive | stylot-derive | stylo_derive |
+| selectors | stylot-selectors | selectors |
+| malloc_size_of | stylot-malloc-size-of | stylo_malloc_size_of |
+| servo_arc | stylot-servo-arc | servo_arc |
+| to_shmem | stylot-to-shmem | to_shmem |
+| to_shmem_derive | stylot-to-shmem-derive | to_shmem_derive |
+
+## Upstream
+
+Servo periodically rebuilds its downstream branch on a filtered Mozilla source tree.
+The [Servo sync notes](SYNCING.md) describe that process. Keep the reviewed Servo
+revision and replay the remaining fork commits after checking for equivalent fixes.
+The upstream-only mirror and Mozilla sync jobs are disabled on this fork.
 
 ## High-Level Documentation
 
 - This [Mozilla Hacks article](https://hacks.mozilla.org/2017/08/inside-a-super-fast-css-engine-quantum-css-aka-stylo) contains a high-level overview of the Stylo architecture.
 - There is a [chapter](https://book.servo.org/architecture/style.html) in the Servo Book (although it is a little out of date).
 
-## Branches
-
-The branches are as follows:
-
-- [**upstream**](https://github.com/servo/style/tree/upstream) has upstream [mozilla-central](https://searchfox.org/mozilla-central/source/servo) filtered to the paths we care about ([style.paths](style.paths)), but is otherwise unmodified.
-- [**main**](https://github.com/servo/style/tree/ci) adds our downstream patches, plus the scripts and workflows for syncing with mozilla-central on top of **upstream**.
-
-> [!WARNING]
-> This repo syncs from upstream by creating a new branch and then rebasing our changes on top of it. This means that `git pull` will not work across syncs (you will need to use `git fetch`, `git reset` and `git rebase`).
-
-More information on the syncing process is available in [SYNCING.md](SYNCING.md)
-
-## Crates
-
-A guide to the crates contained within this repo
-
-### Stylo Crates
-
-These crates are largely implementation details of Stylo, although you may need to use some of them directly if you use Stylo.
-
-| Directory          | Crate                                                                                                               | Notes                                                                                                             |
-| ---                | ---                                                                                                                 | ---                                                                                                               |
-| style              | [![Crates.io](https://img.shields.io/crates/v/stylo.svg)](https://crates.io/crates/stylo)                           | The main Stylo crate containing the entire CSS engine                                                             |
-| style_traits       | [![Crates.io](https://img.shields.io/crates/v/stylo_traits.svg)](https://crates.io/crates/stylo_traits)             | Types and traits which allow other code to interoperate with Stylo without depending on the main crate directly.  |
-| stylo_dom          | [![Crates.io](https://img.shields.io/crates/v/stylo_dom.svg)](https://crates.io/crates/stylo_dom)                   | Similar to stylo_traits (but much smaller)                                                                        |
-| stylo_atoms        | [![Crates.io](https://img.shields.io/crates/v/stylo_atoms.svg)](https://crates.io/crates/stylo_atoms)               | [Atoms](https://docs.rs/string_cache/latest/string_cache/struct.Atom.html) for CSS and HTML event related strings |
-| stylo_static_prefs | [![Crates.io](https://img.shields.io/crates/v/stylo_static_prefs.svg)](https://crates.io/crates/stylo_static_prefs) | Configuration for Stylo. Can be used to set runtime preferences (enabling/disabling properties, etc)              |
-| style_derive       | [![Crates.io](https://img.shields.io/crates/v/stylo_derive.svg)](https://crates.io/crates/stylo_derive)             | Internal derive macro for stylo crate                                                                             |
-
-### Standalone Crates
-
-These crates form part of Stylo but are also be useful standalone.
-
-| Directory | Crate                                                                                             | Notes                   |
-| ---       | ---                                                                                               | ---                     |
-| selectors | [![Crates.io](https://img.shields.io/crates/v/selectors.svg)](https://crates.io/crates/selectors) | CSS Selector matching   |
-| servo_arc | [![Crates.io](https://img.shields.io/crates/v/servo_arc.svg)](https://crates.io/crates/servo_arc) | A variant on `std::Arc` |
-
-You may also be interested in the `cssparser` crate which lives in the [servo/rust-cssparser](https://github.com/servo/rust-cssparser) repo.
-
-### Support Crates
-
-Low-level crates which could technically be used standalone but are unlikely to be generally useful in practice.
-
-| Directory       | Crate                                                                                                                   | Notes                                                       |
-| ---             | ---                                                                                                                     | ---                                                         |
-| malloc_size_of  | [![Crates.io](https://img.shields.io/crates/v/stylo_malloc_size_of.svg)](https://crates.io/crates/stylo_malloc_size_of) | Heap size measurement for Stylo values                      |
-| to_shmem        | [![Crates.io](https://img.shields.io/crates/v/to_shmem.svg)](https://crates.io/crates/to_shmem)                         | Internal utility crate for sharing memory across processes. |
-| to_shmem_derive | [![Crates.io](https://img.shields.io/crates/v/to_shmem_derive.svg)](https://crates.io/crates/to_shmem_derive)           | Internal derive macro for to_shmem crate                    |
-
-## Building Servo Against a Local Copy of Stylo
-
-Assuming your local `servo` and `stylo` directories are siblings, you can build `servo` against `stylo` by adding the following to `servo/Cargo.toml`:
-
-```toml
-[patch."https://github.com/servo/stylo"]
-selectors = { path = "../stylo/selectors" }
-servo_arc = { path = "../stylo/servo_arc" }
-stylo = { path = "../stylo/style" }
-stylo_atoms = { path = "../stylo/stylo_atoms" }
-stylo_dom = { path = "../stylo/stylo_dom" }
-stylo_malloc_size_of = { path = "../stylo/malloc_size_of" }
-stylo_static_prefs = { path = "../stylo/stylo_static_prefs" }
-stylo_traits = { path = "../stylo/style_traits" }
-```
-
-## Releases
-
-Releases are made every time this repository rebases its changes on top of the latest version of upstream Stylo. There are a lot of crates here. In order to publish them, they must be done in order. One order that works is:
-
-- selectors
-- stylo_static_prefs
-- stylo_atoms
-- stylo_malloc_size_of
-- stylo_dom
-- stylo_derive
-- stylo_traits
-- stylo
-
 ## License
 
-Stylo is licensed under MPL 2.0
+Stylo is licensed under MPL 2.0. The `servo_arc` and `malloc_size_of` packages
+retain their MIT or Apache-2.0 terms. See the individual manifests and source headers.

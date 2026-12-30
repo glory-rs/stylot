@@ -1,9 +1,6 @@
-rust-selectors
-==============
+# stylot-selectors
 
-* [![Build Status](https://github.com/servo/stylo/actions/workflows/main.yml/badge.svg)](https://github.com/servo/stylo/actions)
-* [Documentation](https://docs.rs/selectors)
-* [crates.io](https://crates.io/crates/selectors)
+The [Stylot](https://github.com/glory-rs/stylot) fork of [Servo selectors](https://github.com/servo/stylo/tree/main/selectors).
 
 CSS Selectors library for Rust.
 Includes parsing and serialization of selectors,

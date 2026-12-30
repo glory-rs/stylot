@@ -1,14 +1,16 @@
 [package]
-name = "stylo_derive"
+name = "stylot-derive"
 version.workspace = true
 authors = ["The Servo Project Developers"]
 license = "MPL-2.0"
-repository = "https://github.com/servo/stylo"
+repository.workspace = true
+rust-version.workspace = true
 edition = "2024"
 description = "Derive crate for Stylo CSS engine"
 readme = "../README.md"
 
 [lib]
+name = "stylo_derive"
 path = "lib.rs"
 proc-macro = true
 

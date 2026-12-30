@@ -1,11 +1,12 @@
 [package]
-name = "stylo"
+name = "stylot"
 version.workspace = true
 authors = ["The Servo Project Developers"]
 license = "MPL-2.0"
-repository = "https://github.com/servo/stylo"
+repository.workspace = true
+rust-version.workspace = true
 edition = "2024"
-description = "The Stylo CSS engine"
+description = "Stylot, the Glory fork of the Stylo CSS engine"
 readme = "../README.md"
 
 build = "build.rs"

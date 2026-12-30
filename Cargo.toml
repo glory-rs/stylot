@@ -1,10 +1,9 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
     "stylo_atoms",
     "stylo_dom",
     "malloc_size_of",
-    "rustfmt.toml",
     "selectors",
     "servo_arc",
     "style",
@@ -17,21 +16,23 @@ members = [
 default-members = ["style"]
 
 [workspace.package]
+repository = "https://github.com/glory-rs/stylot"
+rust-version = "1.95"
 version = "0.26.0"
 
 [workspace.dependencies]
 # in-repo dependencies (separately versioned)
-selectors       = { version = "0.44.0", path = "./selectors" }
-servo_arc       = { version = "0.7.0",  path = "./servo_arc" }
-to_shmem        = { version = "0.9.0",  path = "./to_shmem", features = ["servo"] }
-to_shmem_derive = { version = "0.3.0",  path = "./to_shmem_derive" }
+selectors = { package = "stylot-selectors", version = "=0.44.0", path = "./selectors" }
+servo_arc = { package = "stylot-servo-arc", version = "=0.7.0", path = "./servo_arc" }
+to_shmem = { package = "stylot-to-shmem", version = "=0.9.0", path = "./to_shmem", features = ["servo"] }
+to_shmem_derive = { package = "stylot-to-shmem-derive", version = "=0.3.0", path = "./to_shmem_derive" }
 
 # in-repo dependencies (main version)
-malloc_size_of  = { version = "0.26.0", path = "./malloc_size_of", package = "stylo_malloc_size_of", features = ["servo"] }
-static_prefs    = { version = "0.26.0", path = "./stylo_static_prefs", package = "stylo_static_prefs" }
-stylo_atoms     = { version = "0.26.0", path = "./stylo_atoms" }
-dom             = { version = "0.26.0", path = "./stylo_dom", package = "stylo_dom" }
-style_traits    = { version = "0.26.0", path = "./style_traits", features = ["servo"], package = "stylo_traits"}
-style_derive    = { version = "0.26.0", path = "./style_derive", package = "stylo_derive"}
+malloc_size_of = { package = "stylot-malloc-size-of", version = "=0.26.0", path = "./malloc_size_of", features = ["servo"] }
+static_prefs = { package = "stylot-static-prefs", version = "=0.26.0", path = "./stylo_static_prefs" }
+stylo_atoms = { package = "stylot-atoms", version = "=0.26.0", path = "./stylo_atoms" }
+dom = { package = "stylot-dom", version = "=0.26.0", path = "./stylo_dom" }
+style_traits = { package = "stylot-traits", version = "=0.26.0", path = "./style_traits", features = ["servo"] }
+style_derive = { package = "stylot-derive", version = "=0.26.0", path = "./style_derive" }
 
 # Note: external dependencies not specified here because this file isn’t synchronized with Gecko
