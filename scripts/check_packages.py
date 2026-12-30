@@ -23,6 +23,8 @@ LIBRARIES = {
     "stylot-traits": "style_traits",
     "stylot": "style",
 }
+ENGINE_PACKAGES = set(LIBRARIES) | set(LIBRARIES.values()) | {"stylo", "stylo_traits"}
+SECTIONS = {None: "dependencies", "build": "build-dependencies", "dev": "dev-dependencies"}
 
 
 def output(*args):
@@ -48,28 +50,27 @@ def main():
             raise SystemExit(f"{name} was not packaged from clean HEAD")
         if manifest["package"]["repository"] != REPOSITORY or manifest["lib"]["name"] != lib:
             raise SystemExit(f"{name} has unexpected repository or library metadata")
-        if name == "stylot" and manifest["package"].get("links") != "servo_style_crate":
-            raise SystemExit("The single-engine Cargo links guard is missing")
         if name == "stylot":
+            if manifest["package"].get("links") != "servo_style_crate":
+                raise SystemExit("The single-engine Cargo links guard is missing")
             local = {dep["name"] for dep in package["dependencies"] if dep.get("path")}
             if local != checked:
                 raise SystemExit(f"Engine support package mismatch: {local ^ checked}")
         for dep in package["dependencies"]:
             if not dep.get("path"):
-                if dep.get("source", "").startswith("git+") or dep["name"] in (
-                    LIBRARIES.keys() | set(LIBRARIES.values()) | {"stylo", "stylo_traits"}
-                ):
+                if (dep.get("source") or "").startswith("git+") or dep["name"] in ENGINE_PACKAGES:
                     raise SystemExit(f"{name} has an unexpected external source for {dep['name']}")
                 continue
             target = dep["name"]
             if target not in checked:
                 raise SystemExit(f"{name} depends on an unknown or later package: {target}")
-            section = {None: "dependencies", "build": "build-dependencies",
-                       "dev": "dev-dependencies"}[dep["kind"]]
+            section = SECTIONS[dep["kind"]]
             key = dep["rename"] or target
             entry = manifest[section][key]
-            if (entry.get("package", key) != target or
-                    entry["version"] != "=" + packages[target]["version"]):
+            if (
+                entry.get("package", key) != target
+                or entry["version"] != "=" + packages[target]["version"]
+            ):
                 raise SystemExit(f"{name} lost its exact dependency on {target}")
         checked.add(name)
         print(f"Verified {stem} ({lib}) at {head[:12]}")

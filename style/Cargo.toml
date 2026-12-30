@@ -7,7 +7,7 @@ repository.workspace = true
 rust-version.workspace = true
 edition = "2024"
 description = "Stylot, the Glory fork of the Stylo CSS engine"
-readme = "../README.md"
+readme = "README.md"
 
 build = "build.rs"
 
