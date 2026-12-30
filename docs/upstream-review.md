@@ -57,6 +57,11 @@ Nico 相比旧 Glory 仓库多出五个分支。三个动画分支的目标已�
 
 暂缓 `b34aeef4a` 的批量兄弟节点失效处理。它新增公开枚举值 `InsertOrRemoveInBatch`，需要 DOM 调用者显式选择。当前 Apace 没有调用该入口。接入时需测试同时移除多个匹配兄弟节点后 `:has()` 的失效，以及单个插入、追加和移除路径。
 
+两个旧仓库共有的 `fix-rand-wasm` 与 `bd4e31763` 具有相同源码树。`note-may-have-animations` 的实现以 #496 的合入版本为准。`style-more-rebased` 在 `633f43ad8` 上另有 8 项文字排版实验，涉及 ruby、标点、文字适配和垂直对齐，没有进入 `glory-release`。暂缓整组合入，特别是以下两点。
+
+- `eb6f1a7ed` 将 `-webkit-line-clamp` 接到普通行截断开关。Glory 的 HTML 输出使用该前缀，但 Apace 开发提交 `b8844a445` 的布局逻辑排除了 `webkit_legacy`。仅启用解析会让引擎接受原生布局暂时无法执行的声明。应配合竖向 WebKit 盒布局和混合声明顺序一起验证。
+- `69d960c9d` 改变了 `vertical-align` 与两项基线属性的关系。Apace 的 `stylo_to_parley.rs` 依赖拆分后的计算值，暂保留 Servo 现有接口。
+
 [Servo upstream](https://github.com/servo/stylo/commit/00e3e58436f3058f37a5e77ad399bac718dbf912) 比 12 月基树多 68 个 Mozilla 提交。保留 Servo 集成层，选取以下四项独立修复，提交消息均记录原 SHA。
 
 | 提交 | 修复 | 验证范围 |
