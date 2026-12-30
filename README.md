@@ -1,55 +1,57 @@
 # Stylot
 
-Stylot is Glory's fork of [Servo's Stylo CSS engine](https://github.com/servo/stylo).
-The initial development baseline is [Servo af11cdb51](https://github.com/servo/stylo/commit/af11cdb514b6dd99fdcb015298853944c9b422d9)
-with selected fixes from Mozilla and Nico Burns. The Servo backend is the target of this fork.
-The package versions in this checkout are candidates for local testing.
+[Stylot](https://github.com/glory-rs/stylot) is Glory's fork of
+[Stylo](https://github.com/servo/stylo), Servo's CSS engine. It parses CSS,
+matches selectors against a DOM tree and computes the styles used by Apace
+for layout and painting. This fork targets the Servo backend.
 
-See the [fork comparison and migration notes](docs/upstream-review.md) for the history of
-`glory-release`, the additional patches, and the API changes to account for in Apace.
+The fork starts from [Servo af11cdb51](https://github.com/servo/stylo/commit/af11cdb514b6dd99fdcb015298853944c9b422d9)
+and includes selected fixes from Mozilla and Nico Burns. The
+[fork and migration notes](docs/upstream-review.md) describe those changes.
 
-## Building and testing
+## Local development
 
-Run these commands from the repository root with Rust stable and Python 3.11 or newer.
-The last command builds and inspects local Cargo archives from a clean Git checkout.
-It does not publish anything.
+Use Rust 1.100 or newer (edition 2024) and Python 3.11 or newer. From the
+repository root, run the tests and optionally build for WebAssembly.
 
 ```sh
 cargo fmt --all --check
 cargo test --workspace
+rustup target add wasm32-unknown-unknown
 cargo build -p stylot --target wasm32-unknown-unknown
-python scripts/check_packages.py
 ```
 
-## Using the fork
+Run `python scripts/check_packages.py` from a clean commit to build and
+verify the local Cargo archives. The script does not publish them.
 
-Keep the existing Rust import names. For a local consumer next to this checkout,
-the engine and preferences can be selected together as follows.
+## Using Stylot
+
+Each package lives in `crates/<package-name>`. Its default Rust import name
+replaces hyphens with underscores. For a local checkout next to this repository,
+Cargo aliases let existing code keep its `style` and `style_config` imports.
 
 ```toml
 [dependencies]
-style = { package = "stylot", path = "../stylot/style" }
-style_config = { package = "stylot-static-prefs", path = "../stylot/stylo_static_prefs" }
+style = { package = "stylot", path = "../stylot/crates/stylot" }
+style_config = { package = "stylot-static-refs", path = "../stylot/crates/stylot-static-refs" }
+selectors = "0.44.0"
 ```
 
-Replace all direct engine dependencies together, including those in DOM and layout
-adapters. The workspace keeps the original `links = "servo_style_crate"` guard to prevent
-two engine instances from entering one dependency graph. Both text clipping and
-WebKit text fill remain opt-in via the same preference keys used by Apace.
+| Package | Purpose |
+| --- | --- |
+| [stylot](crates/stylot) | CSS parsing, cascade and computed styles |
+| [stylot-atoms](crates/stylot-atoms) | Interned strings |
+| [stylot-dom](crates/stylot-dom) | DOM state types |
+| [stylot-malloc-size-of](crates/stylot-malloc-size-of) | Heap memory measurement |
+| [stylot-servo-arc](crates/stylot-servo-arc) | Re-exports of Servo's reference-counted pointers |
+| [stylot-static-refs](crates/stylot-static-refs) | Runtime preferences, including text clipping and WebKit text fill |
+| [stylot-traits](crates/stylot-traits) | Shared style types and traits |
 
-| Directory | Cargo package | Rust library |
-| --- | --- | --- |
-| style | stylot | style |
-| style_traits | stylot-traits | style_traits |
-| stylo_atoms | stylot-atoms | stylo_atoms |
-| stylo_dom | stylot-dom | stylo_dom |
-| stylo_static_prefs | stylot-static-prefs | stylo_static_prefs |
-| style_derive | stylot-derive | stylo_derive |
-| selectors | stylot-selectors | selectors |
-| malloc_size_of | stylot-malloc-size-of | stylo_malloc_size_of |
-| servo_arc | stylot-servo-arc | servo_arc |
-| to_shmem | stylot-to-shmem | to_shmem |
-| to_shmem_derive | stylot-to-shmem-derive | to_shmem_derive |
+Use the same engine across DOM and layout adapters. Cargo's
+`links = "servo_style_crate"` guard prevents two engine instances from
+entering one dependency graph. Stylot uses `selectors`, `stylo_derive`,
+`to_shmem` and `to_shmem_derive` from crates.io. The `stylot-servo-arc`
+package re-exports the same `servo_arc` types used by those dependencies.
 
 ## Upstream
 
@@ -65,5 +67,6 @@ The upstream-only mirror and Mozilla sync jobs are disabled on this fork.
 
 ## License
 
-Stylo is licensed under MPL 2.0. The `servo_arc` and `malloc_size_of` packages
+Stylot retains Stylo’s MPL 2.0 license. The `stylot-servo-arc` and
+`stylot-malloc-size-of` packages
 retain their MIT or Apache-2.0 terms. See the individual manifests and source headers.

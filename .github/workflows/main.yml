@@ -22,12 +22,12 @@ jobs:
         run: cargo fmt --all --check
 
   linux-debug:
-    name: Linux (Debug)
+    name: Linux (Debug, Rust 1.100)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.100.0
       - name: Debug build
         run: cargo build --workspace
       - name: Run Tests

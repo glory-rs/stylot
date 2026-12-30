@@ -9,21 +9,18 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/glory-rs/stylot"
-# The package name can change independently of the library name used in Rust.
-LIBRARIES = {
-    "stylot-servo-arc": "servo_arc",
-    "stylot-atoms": "stylo_atoms",
-    "stylot-derive": "stylo_derive",
-    "stylot-static-prefs": "stylo_static_prefs",
-    "stylot-to-shmem-derive": "to_shmem_derive",
-    "stylot-to-shmem": "to_shmem",
-    "stylot-selectors": "selectors",
-    "stylot-malloc-size-of": "stylo_malloc_size_of",
-    "stylot-dom": "stylo_dom",
-    "stylot-traits": "style_traits",
-    "stylot": "style",
-}
-ENGINE_PACKAGES = set(LIBRARIES) | set(LIBRARIES.values()) | {"stylo", "stylo_traits"}
+# Dependencies come before their consumers.
+PACKAGES = (
+    "stylot-servo-arc",
+    "stylot-atoms",
+    "stylot-static-refs",
+    "stylot-malloc-size-of",
+    "stylot-dom",
+    "stylot-traits",
+    "stylot",
+)
+SERVO_CRATES = {"selectors", "servo_arc", "stylo_derive", "to_shmem", "to_shmem_derive"}
+CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 SECTIONS = {None: "dependencies", "build": "build-dependencies", "dev": "dev-dependencies"}
 
 
@@ -35,12 +32,14 @@ def main():
     head = output("git", "rev-parse", "HEAD")
     metadata = json.loads(output("cargo", "metadata", "--no-deps", "--format-version", "1"))
     packages = {p["name"]: p for p in metadata["packages"]}
-    if packages.keys() != LIBRARIES.keys():
-        raise SystemExit(f"Unexpected package set: {packages.keys() ^ LIBRARIES.keys()}")
+    if packages.keys() != set(PACKAGES):
+        raise SystemExit(f"Unexpected package set: {packages.keys() ^ set(PACKAGES)}")
     directory = Path(metadata["target_directory"]) / "package"
     subprocess.run(["cargo", "package", "--workspace"], cwd=ROOT, check=True)
     checked = set()
-    for name, lib in LIBRARIES.items():
+    servo_crates = set()
+    for name in PACKAGES:
+        lib = name.replace("-", "_")
         package = packages[name]
         stem = f"{name}-{package['version']}"
         with tarfile.open(directory / f"{stem}.crate") as archive:
@@ -50,6 +49,10 @@ def main():
             raise SystemExit(f"{name} was not packaged from clean HEAD")
         if manifest["package"]["repository"] != REPOSITORY or manifest["lib"]["name"] != lib:
             raise SystemExit(f"{name} has unexpected repository or library metadata")
+        if vcs["path_in_vcs"] != f"crates/{name}":
+            raise SystemExit(f"{name} must live under crates/{name}")
+        if manifest["package"]["edition"] != "2024" or manifest["package"]["rust-version"] != "1.100":
+            raise SystemExit(f"{name} must use edition 2024 and Rust 1.100")
         if name == "stylot":
             if manifest["package"].get("links") != "servo_style_crate":
                 raise SystemExit("The single-engine Cargo links guard is missing")
@@ -57,11 +60,13 @@ def main():
             if local != checked:
                 raise SystemExit(f"Engine support package mismatch: {local ^ checked}")
         for dep in package["dependencies"]:
-            if not dep.get("path"):
-                if (dep.get("source") or "").startswith("git+") or dep["name"] in ENGINE_PACKAGES:
-                    raise SystemExit(f"{name} has an unexpected external source for {dep['name']}")
-                continue
             target = dep["name"]
+            if not dep.get("path"):
+                if dep["source"] != CRATES_IO or target in packages or target.startswith("stylot-"):
+                    raise SystemExit(f"{name} has an unexpected external source for {target}")
+                if target in SERVO_CRATES:
+                    servo_crates.add(target)
+                continue
             if target not in checked:
                 raise SystemExit(f"{name} depends on an unknown or later package: {target}")
             section = SECTIONS[dep["kind"]]
@@ -74,6 +79,8 @@ def main():
                 raise SystemExit(f"{name} lost its exact dependency on {target}")
         checked.add(name)
         print(f"Verified {stem} ({lib}) at {head[:12]}")
+    if servo_crates != SERVO_CRATES:
+        raise SystemExit(f"Missing Servo dependencies from crates.io: {SERVO_CRATES - servo_crates}")
 
 
 if __name__ == "__main__":

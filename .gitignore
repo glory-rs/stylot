@@ -1,5 +1,5 @@
 /_cache/
 /_filtered/
 /target/
-/style/properties/__pycache__/
+/crates/stylot/properties/__pycache__/
 Cargo.lock

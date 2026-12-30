@@ -1,0 +1,19 @@
+[package]
+name = "stylot-dom"
+version.workspace = true
+authors.workspace = true
+description = "DOM state types for the Stylot CSS engine"
+documentation = "https://docs.rs/stylot-dom/"
+repository.workspace = true
+rust-version.workspace = true
+keywords = ["css", "style"]
+license = "MPL-2.0"
+edition.workspace = true
+readme = "../../README.md"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+bitflags = "2"
+malloc_size_of = { workspace = true }

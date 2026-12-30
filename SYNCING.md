@@ -1,6 +1,10 @@
-# Syncing
+# How Servo syncs Stylo with mozilla-central
 
-This file documents the process of syncing this repository with the upstream copy of Stylo in mozilla-central.
+These instructions apply to the upstream Servo repository. For Stylot, review
+changes from [Servo Stylo](https://github.com/servo/stylo) against the
+[recorded baseline](docs/upstream-review.md). Keep the packages under `crates/`
+and update the crates.io dependencies separately. The force pushes below are
+specific to Servo's mirror.
 
 ## Syncing `upstream` with mozilla-central
 
