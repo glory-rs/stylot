@@ -73,15 +73,15 @@ Nico 相比旧 Glory 仓库多出五个分支。三个动画分支的目标已�
 
 ## 发布和消费端迁移
 
-工作区使用 resolver 3、Rust 2024 和最低 Rust 1.100。七个包均在 `crates/` 下，目录名与包名一致。主包为 `stylot`，其余包使用 `stylot-` 前缀，Rust 导入名将中划线替换为下划线。保留 Servo 的分包版本和单引擎 `links` 约束，内部依赖固定到精确版本。旧发布脚本绑定旧仓库、旧前缀和已经停用的缓存路径，因此只移植本地归档检查。没有配置自动上传。
+工作区使用 resolver 3、Rust 2024 和最低 Rust 1.100。六个包均在 `crates/` 下。主包为 `stylot`，其余包使用 `stylot-` 前缀，目录名省略此前缀。Rust 导入名将中划线替换为下划线。保留 Servo 的分包版本和单引擎 `links` 约束，内部依赖固定到精确版本。旧发布脚本绑定旧仓库、旧前缀和已经停用的缓存路径，因此只移植本地归档检查。没有配置自动上传。
 
-选择器和共享内存相关的 `selectors`、`to_shmem`、`to_shmem_derive` 及派生宏 `stylo_derive` 从 crates.io 获取。`stylot-servo-arc` 直接导出同一来源的 `servo_arc`，使引擎和共享内存实现使用同一类型。Apace 的 `style_config` 依赖指向 `stylot-static-refs`。
+使用 crates.io 的 `selectors`、`stylo_traits`、`stylo_derive`、`to_shmem` 和 `to_shmem_derive`。为与 `stylo_traits` 共用类型和 trait 实现，`stylot-atoms`、`stylot-malloc-size-of` 和 `stylot-servo-arc` 分别导出上游 `stylo_atoms`、`stylo_malloc_size_of` 和 `servo_arc`。Apace 的 `style_config` 依赖指向 `stylot-static-refs`。
 
 在 [Apace 0.6.1](https://github.com/glory-rs/apace/commit/28238e3675f7198c0b2c0f7f7ffbce1fea421f23) 的隔离副本中将六个直接依赖指向本地 Stylot。分阶段试编译 `apace-dom` 和 `apace-paint`，为看到后续错误临时跳过了部分实现。以下是已确认的迁移点，尚未完成消费端验收。
 
 | 位置 | 改动及验证重点 |
 | --- | --- |
-| Apace 工作区 | 保留 `style`、`style_traits`、`style_atoms`、`style_config` 和 `style_dom` 别名，直接使用与 Stylot 相同的注册表版 `selectors` |
+| Apace 工作区 | 保留 `style`、`style_traits`、`style_atoms`、`style_config` 和 `style_dom` 别名，直接使用与 Stylot 相同的注册表版 `selectors` 和 `stylo_traits` |
 | DOM 偏好和设备 | `text-underline-offset` 已默认可用，改设 `layout.css.text-underline-position.enabled`。为 `Device::new` 提供提交按钮文案、文档随机键和三项新媒体偏好 |
 | DOM 选择器与快照 | 改用 `SnapshotFlags`，处理 `MozTableBorderNonzero` 和 `MozTopmostModal`，核对属性与伪类失效 |
 | 旧 HTML 属性样式 | `ApplicableDeclarationBlock<'a>` 借用声明块。需要由元素或文档持有其存储并在属性变化时失效。移除旧 `RuleTree::maybe_gc` 调用 |

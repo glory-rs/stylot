@@ -26,32 +26,35 @@ verify the local Cargo archives. The script does not publish them.
 
 ## Using Stylot
 
-Each package lives in `crates/<package-name>`. Its default Rust import name
-replaces hyphens with underscores. For a local checkout next to this repository,
+The engine lives in `crates/stylot`. Support package directories omit the
+`stylot-` prefix. Rust import names replace hyphens with underscores.
+For a local checkout next to this repository,
 Cargo aliases let existing code keep its `style` and `style_config` imports.
 
 ```toml
 [dependencies]
 style = { package = "stylot", path = "../stylot/crates/stylot" }
-style_config = { package = "stylot-static-refs", path = "../stylot/crates/stylot-static-refs" }
+style_config = { package = "stylot-static-refs", path = "../stylot/crates/static-refs" }
+style_traits = { package = "stylo_traits", version = "0.26.0" }
 selectors = "0.44.0"
 ```
 
 | Package | Purpose |
 | --- | --- |
 | [stylot](crates/stylot) | CSS parsing, cascade and computed styles |
-| [stylot-atoms](crates/stylot-atoms) | Interned strings |
-| [stylot-dom](crates/stylot-dom) | DOM state types |
-| [stylot-malloc-size-of](crates/stylot-malloc-size-of) | Heap memory measurement |
-| [stylot-servo-arc](crates/stylot-servo-arc) | Re-exports of Servo's reference-counted pointers |
-| [stylot-static-refs](crates/stylot-static-refs) | Runtime preferences, including text clipping and WebKit text fill |
-| [stylot-traits](crates/stylot-traits) | Shared style types and traits |
+| [stylot-atoms](crates/atoms) | Interned strings |
+| [stylot-dom](crates/dom) | DOM state types |
+| [stylot-malloc-size-of](crates/malloc-size-of) | Heap memory measurement |
+| [stylot-servo-arc](crates/servo-arc) | Re-exports of Servo's reference-counted pointers |
+| [stylot-static-refs](crates/static-refs) | Runtime preferences, including text clipping and WebKit text fill |
 
 Use the same engine across DOM and layout adapters. Cargo's
 `links = "servo_style_crate"` guard prevents two engine instances from
-entering one dependency graph. Stylot uses `selectors`, `stylo_derive`,
-`to_shmem` and `to_shmem_derive` from crates.io. The `stylot-servo-arc`
-package re-exports the same `servo_arc` types used by those dependencies.
+entering one dependency graph. Stylot uses `selectors`, `stylo_traits`,
+`stylo_derive`, `to_shmem` and `to_shmem_derive` from crates.io.
+The atoms, memory measurement and Arc packages re-export `stylo_atoms`,
+`stylo_malloc_size_of` and `servo_arc` so the engine and `stylo_traits`
+share the same types and trait implementations.
 
 ## Upstream
 
@@ -68,5 +71,4 @@ The upstream-only mirror and Mozilla sync jobs are disabled on this fork.
 ## License
 
 Stylot retains Stylo’s MPL 2.0 license. The `stylot-servo-arc` and
-`stylot-malloc-size-of` packages
-retain their MIT or Apache-2.0 terms. See the individual manifests and source headers.
+`stylot-malloc-size-of` packages retain their MIT or Apache-2.0 terms. See the individual manifests and source headers.

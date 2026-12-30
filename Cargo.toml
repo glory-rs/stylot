@@ -12,15 +12,15 @@ authors = ["The Servo Project Developers", "The Glory Project Developers"]
 
 [workspace.dependencies]
 # Keep upstream import names inside the engine.
-malloc_size_of = { package = "stylot-malloc-size-of", version = "=0.26.0", path = "crates/stylot-malloc-size-of", features = ["servo"] }
-servo_arc = { package = "stylot-servo-arc", version = "=0.7.0", path = "crates/stylot-servo-arc" }
-static_prefs = { package = "stylot-static-refs", version = "=0.26.0", path = "crates/stylot-static-refs" }
-stylo_atoms = { package = "stylot-atoms", version = "=0.26.0", path = "crates/stylot-atoms" }
-dom = { package = "stylot-dom", version = "=0.26.0", path = "crates/stylot-dom" }
-style_traits = { package = "stylot-traits", version = "=0.26.0", path = "crates/stylot-traits", features = ["servo"] }
+malloc_size_of = { package = "stylot-malloc-size-of", version = "=0.26.0", path = "crates/malloc-size-of", features = ["servo"] }
+servo_arc = { package = "stylot-servo-arc", version = "=0.7.0", path = "crates/servo-arc" }
+static_prefs = { package = "stylot-static-refs", version = "=0.26.0", path = "crates/static-refs" }
+stylo_atoms = { package = "stylot-atoms", version = "=0.26.0", path = "crates/atoms" }
+dom = { package = "stylot-dom", version = "=0.26.0", path = "crates/dom" }
 
 # Published Servo crates
 selectors = "0.44.0"
 style_derive = { package = "stylo_derive", version = "0.26.0" }
+style_traits = { package = "stylo_traits", version = "0.26.0", features = ["servo"] }
 to_shmem = { version = "0.9.0", features = ["servo"] }
 to_shmem_derive = "0.3.0"

@@ -16,10 +16,12 @@ PACKAGES = (
     "stylot-static-refs",
     "stylot-malloc-size-of",
     "stylot-dom",
-    "stylot-traits",
     "stylot",
 )
-SERVO_CRATES = {"selectors", "servo_arc", "stylo_derive", "to_shmem", "to_shmem_derive"}
+SERVO_CRATES = {
+    "selectors", "servo_arc", "stylo_atoms", "stylo_derive", "stylo_malloc_size_of",
+    "stylo_traits", "to_shmem", "to_shmem_derive",
+}
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 SECTIONS = {None: "dependencies", "build": "build-dependencies", "dev": "dev-dependencies"}
 
@@ -49,8 +51,9 @@ def main():
             raise SystemExit(f"{name} was not packaged from clean HEAD")
         if manifest["package"]["repository"] != REPOSITORY or manifest["lib"]["name"] != lib:
             raise SystemExit(f"{name} has unexpected repository or library metadata")
-        if vcs["path_in_vcs"] != f"crates/{name}":
-            raise SystemExit(f"{name} must live under crates/{name}")
+        expected_path = "crates/" + name.removeprefix("stylot-")
+        if vcs["path_in_vcs"] != expected_path:
+            raise SystemExit(f"{name} must live under {expected_path}")
         if manifest["package"]["edition"] != "2024" or manifest["package"]["rust-version"] != "1.100":
             raise SystemExit(f"{name} must use edition 2024 and Rust 1.100")
         if name == "stylot":
