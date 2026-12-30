@@ -406,6 +406,9 @@ impl generic::CalcNodeLeaf for Leaf {
 
     fn canonical_value(&self) -> Option<f32> {
         Some(match *self {
+            // Relative lengths have non-negative bases. A zero coefficient
+            // already has a known sign, which must survive sign() and division.
+            Self::Length(ref l) if l.is_zero() => l.unitless_value(),
             Self::Length(ref l) => l.to_px_if_absolute()?,
             Self::Percentage(ref p) => match p.hint {
                 // Percentages that are relative to some other value (indicated by a

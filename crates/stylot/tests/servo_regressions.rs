@@ -119,3 +119,34 @@ fn negating_round_keeps_the_original_step_and_strategy() {
     expr.simplify_and_sort();
     assert_eq!(expr.resolve(), Ok(ComputedLeaf::Number(-4.0)));
 }
+
+#[test]
+fn aliases_share_random_property_keys_but_not_occurrence_indices() {
+    use stylot::values::specified::random::RandomUaIdent;
+    let key = |name, index| {
+        let property = PropertyId::parse_enabled_for_all_content(name).unwrap();
+        RandomUaIdent::from_property_and_index((&property).into(), index, false)
+    };
+    let first = key("animation-delay", 1);
+    assert_eq!(first, key("-webkit-animation-delay", 1));
+    assert_ne!(first, key("animation-delay", 2));
+    assert_ne!(first, key("animation-duration", 1));
+}
+
+#[test]
+fn relative_zero_preserves_its_sign_through_nested_sign_functions() {
+    use stylot::values::generics::calc::CalcNodeLeaf;
+    use stylot::values::specified::calc::Leaf;
+    use stylot::values::specified::length::NoCalcLength;
+    for value in [-0.0_f32, 0.0] {
+        let length = Leaf::Length(NoCalcLength::from_em(value));
+        let sign = Leaf::sign_from(&length).unwrap();
+        let nested = Leaf::sign_from(&sign).unwrap();
+        assert_eq!(nested.canonical_value().unwrap().to_bits(), value.to_bits());
+    }
+    assert!(
+        Leaf::Length(NoCalcLength::from_em(1.0))
+            .canonical_value()
+            .is_none()
+    );
+}
