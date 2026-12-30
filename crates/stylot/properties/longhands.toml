@@ -4291,6 +4291,16 @@ aliases = ["-webkit-box-direction"]
 type = "BoxDirection"
 initial = "computed::BoxDirection::Normal"
 
+[-webkit-box-orient]
+struct = "box"
+engine = "servo"
+spec = "https://compat.spec.whatwg.org/#css-box-orient"
+animation_type = "discrete"
+affects = "layout"
+servo_pref = "layout.css.display-webkit-box.enabled"
+type = "BoxOrient"
+initial = "computed::BoxOrient::Horizontal"
+
 [-moz-box-orient]
 struct = "xul"
 engine = "gecko"
