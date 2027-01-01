@@ -51,7 +51,10 @@ jobs:
 
   macos-debug:
     name: macOS (Debug)
-    runs-on: macos-latest
+    runs-on: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          vars.MACOS_ARM64_RUNNER || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v6
       - name: Install Rust
