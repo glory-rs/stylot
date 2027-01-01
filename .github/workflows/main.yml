@@ -68,7 +68,11 @@ jobs:
 
   windows-debug:
     name: Windows (Debug)
-    runs-on: windows-latest
+    runs-on: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          vars.WINDOWS_AMD64_RUNNER ||
+          'windows-latest' }}
     steps:
       - uses: actions/checkout@v6
       - name: Install Rust
