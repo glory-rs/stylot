@@ -138,6 +138,9 @@ impl LengthUnit {
     ) -> Result<Self, ()> {
         let allows_computational_dependence = parsing_mode.allows_computational_dependence();
 
+        let allow_container = !in_page_rule
+            && crate::pref!("layout.css.container-queries.enabled", gecko = true);
+
         Ok(match_ignore_ascii_case! { unit,
             "px" => Self::Px,
             "in" => Self::In,
@@ -186,12 +189,12 @@ impl LengthUnit {
             "dvi" if !in_page_rule => Self::Dvi,
             // Container query lengths. Inherit the limitation from viewport units since
             // we may fall back to them.
-            "cqw" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqw,
-            "cqh" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqh,
-            "cqi" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqi,
-            "cqb" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqb,
-            "cqmin" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqmin,
-            "cqmax" if !in_page_rule && cfg!(feature = "gecko") => Self::Cqmax,
+            "cqw" if allow_container => Self::Cqw,
+            "cqh" if allow_container => Self::Cqh,
+            "cqi" if allow_container => Self::Cqi,
+            "cqb" if allow_container => Self::Cqb,
+            "cqmin" if allow_container => Self::Cqmin,
+            "cqmax" if allow_container => Self::Cqmax,
             _ => return Err(()),
         })
     }
@@ -1995,4 +1998,19 @@ impl Parse for Margin {
     fn parse(context: &ParserContext, input: &mut Parser) -> Result<Self, ParseError> {
         Self::parse_quirky(context, input, AllowQuirks::No)
     }
+}
+
+#[cfg(all(test, feature = "servo"))]
+#[test]
+fn container_lengths_follow_the_container_query_preference() {
+    let saved = crate::pref!("layout.css.container-queries.enabled");
+    for enabled in [false, true] {
+        static_prefs::set_pref!("layout.css.container-queries.enabled", enabled);
+        for unit in ["cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax"] {
+            let parse = |page| LengthUnit::from_str_with_flags(ParsingMode::DEFAULT, page, unit);
+            assert_eq!(parse(false).is_ok(), enabled);
+            assert!(parse(true).is_err());
+        }
+    }
+    static_prefs::set_pref!("layout.css.container-queries.enabled", saved);
 }
